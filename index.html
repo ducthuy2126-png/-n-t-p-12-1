@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài kiểm tra từ vựng HSK</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', 'Microsoft YaHei', Arial, sans-serif;
+    background: linear-gradient(135deg, #eef2f7 0%, #e0e9f5 100%);
+    padding: 24px 16px 60px;
+    color: #1a202c;
+    min-height: 100vh;
+  }
+  .container {
+    max-width: 880px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 18px;
+    padding: 34px 38px 44px;
+    box-shadow: 0 12px 40px rgba(30,50,90,0.12);
+  }
+  header { text-align: center; margin-bottom: 8px; }
+  header h1 {
+    font-size: 25px;
+    color: #1e3a8a;
+    letter-spacing: .3px;
+  }
+  header .sub {
+    color: #64748b;
+    font-size: 13.5px;
+    margin-top: 6px;
+  }
+  .divider {
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #93c5fd, transparent);
+    margin: 18px 0 26px;
+  }
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1e40af;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 34px 0 14px;
+    padding-left: 10px;
+    border-left: 4px solid #3b82f6;
+  }
+  .question {
+    margin-bottom: 16px;
+    padding: 16px 20px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    background: #fbfdff;
+    transition: border-color .2s, background .2s;
+  }
+  .question .qhead {
+    font-weight: 600;
+    font-size: 15.5px;
+    margin-bottom: 12px;
+    color: #1e293b;
+    line-height: 1.6;
+  }
+  .qhead .num {
+    display: inline-block;
+    min-width: 26px;
+    height: 26px;
+    line-height: 26px;
+    text-align: center;
+    background: #3b82f6;
+    color: #fff;
+    border-radius: 50%;
+    font-size: 13px;
+    margin-right: 8px;
+    font-weight: 700;
+  }
+  .qhead .hanzi-big { font-size: 21px; color: #1d4ed8; font-weight: 700; }
+  .hint { font-size: 12.5px; color: #94a3b8; font-weight: 400; }
+
+  /* trắc nghiệm */
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .options label {
+    display: flex; align-items: center; gap: 9px;
+    padding: 10px 14px;
+    border: 1.5px solid #cbd5e0;
+    border-radius: 9px;
+    cursor: pointer;
+    background: #fff;
+    font-size: 15px;
+    transition: all .15s;
+  }
+  .options label:hover { background: #eff6ff; border-color: #93c5fd; }
+  .options input[type="radio"] { accent-color: #2563eb; width: 16px; height: 16px; }
+
+  /* điền từ */
+  .fill input[type="text"] {
+    width: 100%;
+    padding: 11px 14px;
+    font-size: 16px;
+    border: 1.5px solid #cbd5e0;
+    border-radius: 9px;
+    outline: none;
+    transition: border-color .15s;
+    font-family: inherit;
+  }
+  .fill input[type="text"]:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,.15); }
+
+  /* sắp xếp câu */
+  .sort-area {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    padding: 12px;
+    background: #f1f5f9;
+    border-radius: 9px;
+    min-height: 52px;
+    border: 1.5px dashed #cbd5e0;
+    margin-bottom: 10px;
+  }
+  .sort-area .placeholder { color: #94a3b8; font-size: 14px; align-self: center; }
+  .chunk {
+    padding: 8px 14px;
+    background: #fff;
+    border: 1.5px solid #93c5fd;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    color: #1e40af;
+    transition: all .15s;
+    user-select: none;
+  }
+  .chunk:hover { background: #dbeafe; transform: translateY(-1px); }
+  .pool {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    padding: 4px 0;
+  }
+  .pool .chunk { background: #eff6ff; }
+
+  /* ghép từ / nối */
+  .match-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 24px;
+    margin-top: 6px;
+  }
+  .match-col { display: flex; flex-direction: column; gap: 8px; }
+  .match-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 12px;
+    border: 1.5px solid #cbd5e0;
+    border-radius: 9px;
+    background: #fff;
+    font-size: 15px;
+  }
+  .match-item select {
+    flex: 1;
+    padding: 6px 8px;
+    border: 1.5px solid #cbd5e0;
+    border-radius: 7px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #f8fafc;
+    outline: none;
+  }
+  .match-item select:focus { border-color: #3b82f6; }
+  .match-item .hanzi { font-weight: 700; color: #1d4ed8; font-size: 17px; min-width: 64px; }
+
+  /* kết quả đúng/sai */
+  .question.correct { border-color: #22c55e; background: #f0fdf4; }
+  .question.wrong   { border-color: #ef4444; background: #fef2f2; }
+  .options label.correct-answer { border-color: #22c55e; background: #dcfce7; font-weight: 600; }
+  .options label.wrong-answer   { border-color: #ef4444; background: #fee2e2; font-weight: 600; }
+  .options label.dimmed { opacity: .5; }
+  .feedback { margin-top: 10px; font-size: 14px; font-weight: 600; }
+  .feedback.ok  { color: #15803d; }
+  .feedback.bad { color: #b91c1c; }
+  .feedback .ans { color: #1d4ed8; }
+  .match-item.correct-item { border-color: #22c55e; background: #dcfce7; }
+  .match-item.wrong-item   { border-color: #ef4444; background: #fee2e2; }
+  .match-item select:disabled { opacity: .85; }
+
+  .actions {
+    display: flex; gap: 12px; justify-content: center;
+    margin-top: 34px; flex-wrap: wrap;
+  }
+  button {
+    font-size: 15.5px; padding: 13px 30px;
+    border-radius: 11px; border: none; cursor: pointer;
+    font-weight: 700; transition: all .15s; font-family: inherit;
+  }
+  #submitBtn { background: #2563eb; color: #fff; box-shadow: 0 4px 14px rgba(37,99,235,.3); }
+  #submitBtn:hover { background: #1d4ed8; transform: translateY(-1px); }
+  #submitBtn:disabled { background: #94a3b8; cursor: not-allowed; box-shadow: none; transform: none; }
+  #downloadBtn { background: #16a34a; color: #fff; display: none; box-shadow: 0 4px 14px rgba(22,163,74,.3); }
+  #downloadBtn:hover { background: #15803d; transform: translateY(-1px); }
+  #downloadBtn.visible { display: inline-block; }
+  #resetBtn { background: #e2e8f0; color: #334155; }
+  #resetBtn:hover { background: #cbd5e0; }
+
+  #scoreBox {
+    text-align: center; margin-top: 30px; padding: 26px;
+    border-radius: 16px; background: linear-gradient(135deg,#eff6ff,#dbeafe);
+    border: 1.5px solid #93c5fd; display: none;
+  }
+  #scoreBox.visible { display: block; animation: pop .4s ease; }
+  @keyframes pop { from { opacity:0; transform: scale(.95);} to {opacity:1; transform:scale(1);} }
+  #scoreBox .big { font-size: 42px; font-weight: 800; color: #1d4ed8; }
+  #scoreBox .remark { margin-top: 8px; font-size: 16px; color: #334155; font-weight: 600; }
+  #scoreBox .stat { margin-top: 4px; font-size: 14px; color: #64748b; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>📝 Bài Kiểm Tra Từ Vựng HSK</h1>
+    <div class="sub">30 câu · Nhiều dạng bài · Không có pinyin · Nộp được khi bỏ trắng</div>
+  </header>
+  <div class="divider"></div>
+
+  <form id="quizForm"></form>
+
+  <div id="scoreBox">
+    <div class="big" id="scoreText">0 / 100</div>
+    <div class="remark" id="remarkText"></div>
+    <div class="stat" id="statText"></div>
+  </div>
+
+  <div class="actions">
+    <button type="button" id="submitBtn">Nộp bài &amp; chấm điểm</button>
+    <button type="button" id="downloadBtn">⬇ Tải kết quả</button>
+    <button type="button" id="resetBtn">Làm lại</button>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   DỮ LIỆU — CHỈ DÙNG TỪ TRONG FILE + TỪ NGỮ PHÁP ĐƠN GIẢN
+   ========================================================= */
+
+/* ---------- DẠNG 1: CHỌN NGHĨA (6 câu) ---------- */
+const mcQuestions = [
+  { q: "报纸", options: ["báo", "mét", "vợ", "cá"], answer: 0 },
+  { q: "粉色", options: ["màu hồng", "màu đen", "màu sắc", "màu đỏ"], answer: 0 },
+  { q: "房间", options: ["phòng", "bệnh viện", "rạp chiếu phim", "đường cái"], answer: 0 },
+  { q: "妻子", options: ["vợ", "chị gái", "con trai", "anh trai"], answer: 0 },
+  { q: "考试", options: ["cuộc thi, bài kiểm tra", "bài học", "câu hỏi", "vấn đề"], answer: 0 },
+  { q: "面条", options: ["mì sợi", "cơm", "bánh mì", "bánh kem"], answer: 0 },
+];
+
+/* ---------- DẠNG 2: DỊCH CÂU TRUNG→VIỆT (5 câu) ---------- */
+const translateQuestions = [
+  { q: "我 的 妻子 在 医院 上班 。", options: [
+      "Vợ tôi đi làm ở bệnh viện.",
+      "Vợ tôi ở nhà.",
+      "Tôi đi bệnh viện.",
+      "Vợ tôi là bác sĩ."
+    ], answer: 0 },
+  { q: "今天 我 很 累 。", options: [
+      "Hôm nay tôi rất mệt.",
+      "Hôm nay tôi rất vui.",
+      "Hôm nay tôi đi làm.",
+      "Hôm nay tôi ở nhà."
+    ], answer: 0 },
+  { q: "右边 的 房间 是 我 的 。", options: [
+      "Phòng bên phải là phòng của tôi.",
+      "Phòng bên trái là phòng của tôi.",
+      "Phòng bên cạnh là phòng của tôi.",
+      "Phòng bên ngoài là phòng của tôi."
+    ], answer: 0 },
+  { q: "他 不 知道 为什么 。", options: [
+      "Anh ấy không biết tại sao.",
+      "Anh ấy biết tại sao.",
+      "Anh ấy không biết vấn đề.",
+      "Anh ấy biết câu hỏi."
+    ], answer: 0 },
+  { q: "我 的 儿子 喜欢 吃 鸡蛋 。", options: [
+      "Con trai tôi thích ăn trứng gà.",
+      "Con trai tôi thích uống sữa bò.",
+      "Con trai tôi thích ăn mì sợi.",
+      "Con trai tôi thích ăn bánh mì."
+    ], answer: 0 },
+];
+
+/* ---------- DẠNG 3: ĐIỀN TỪ (5 câu) ---------- */
+const fillQuestions = [
+  { q: "我 的 儿子 很 喜欢 吃 ______ 。", hint: "trứng gà", answer: "鸡蛋" },
+  { q: "你 要 喝 咖啡 还是 喝 ______ ？", hint: "sữa bò", answer: "牛奶" },
+  { q: "这 个 问题 我 不 ______ 。", hint: "hiểu, biết", answer: "懂" },
+  { q: "下 课 了 ， 我们 要 ______ 。", hint: "tan học", answer: "放学" },
+  { q: "他 每天 晚上 十 点 ______ 。", hint: "ngủ", answer: "睡觉" },
+];
+
+/* ---------- DẠNG 4: SẮP XẾP CÂU (5 câu) ---------- */
+const sortQuestions = [
+  { chunks: ["我", "的", "儿子", "已经", "睡 觉 了"], answer: "我 的 儿子 已经 睡 觉 了" },
+  { chunks: ["你", "为什么", "不", "吃", "面条"], answer: "你 为什么 不 吃 面条" },
+  { chunks: ["妻子", "最", "喜欢", "粉色"], answer: "妻子 最 喜欢 粉色" },
+  { chunks: ["医院", "在", "左边", "还是", "右边"], answer: "医院 在 左边 还是 右边" },
+  { chunks: ["这 个", "房间", "的", "颜色", "很", "好看"], answer: "这 个 房间 的 颜色 很 好看" },
+];
+
+/* ---------- DẠNG 5: GHÉP TỪ VỚI NGHĨA (5 câu) ---------- */
+const matchQuestions = [
+  { hanzi: "咖啡", answer: "cà phê" },
+  { hanzi: "铅笔", answer: "bút chì" },
+  { hanzi: "西瓜", answer: "dưa hấu" },
+  { hanzi: "手表", answer: "đồng hồ đeo tay" },
+  { hanzi: "牛仔裤", answer: "quần bò" },
+];
+// pool nghĩa (gồm đáp án + nhiễu)
+const matchMeaningPool = [
+  "cà phê", "bút chì", "dưa hấu", "đồng hồ đeo tay", "quần bò",
+  "bánh kem", "xe tải", "điện thoại di động", "trứng gà", "sữa bò"
+];
+
+/* ---------- DẠNG 6: CHỌN TỪ ĐÚNG ĐIỀN VÀO CÂU (5 câu) ---------- */
+const chooseWordQuestions = [
+  { q: "我 每天 坐 ______ 去 上班 。", options: ["卡车", "蛋糕", "铅笔", "咖啡"], answer: 0 },
+  { q: "她 的 ______ 是 粉色 的 。", options: ["手机", "牛奶", "鸡蛋", "马路"], answer: 0 },
+  { q: "今天 我 要 去 ______ 看 电影 。", options: ["电影院", "医院", "房间", "马路"], answer: 0 },
+  { q: "我 不 喜欢 喝 ______ 。", options: ["咖啡", "鸡蛋", "面条", "西瓜"], answer: 0 },
+  { q: "这 个 ______ 很 大 。", options: ["房间", "铅笔", "手表", "蛋糕"], answer: 0 },
+];
+
+/* =========================================================
+   XÁO TRỘN ĐÁP ÁN TRẮC NGHIỆM
+   ========================================================= */
+function shuffleOptions(item) {
+  const correctText = item.options[item.answer];
+  const arr = item.options.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return { options: arr, answer: arr.indexOf(correctText) };
+}
+const mcPrepared = mcQuestions.map(q => ({ ...q, ...shuffleOptions(q) }));
+const trPrepared = translateQuestions.map(q => ({ ...q, ...shuffleOptions(q) }));
+const cwPrepared = chooseWordQuestions.map(q => ({ ...q, ...shuffleOptions(q) }));
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+const form = document.getElementById('quizForm');
+const letters = ['A', 'B', 'C', 'D'];
+let qIndex = 0;
+
+function addSectionTitle(text) {
+  const t = document.createElement('div');
+  t.className = 'section-title';
+  t.textContent = text;
+  form.appendChild(t);
+}
+
+/* ---- Dạng 1: chọn nghĩa ---- */
+addSectionTitle("Phần 1 · Chọn nghĩa đúng (6 câu)");
+mcPrepared.forEach((item) => {
+  const idx = qIndex++;
+  const div = document.createElement('div');
+  div.className = 'question';
+  div.id = 'q' + idx;
+  div.dataset.type = 'mc';
+  let opts = '';
+  item.options.forEach((opt, i) => {
+    opts += `<label id="q${idx}o${i}"><input type="radio" name="q${idx}" value="${i}"><span><b>${letters[i]}.</b> ${opt}</span></label>`;
+  });
+  div.innerHTML = `
+    <div class="qhead"><span class="num">${idx+1}</span><span class="hanzi-big">${item.q}</span> nghĩa là gì?</div>
+    <div class="options">${opts}</div>
+    <div class="feedback" id="fb${idx}"></div>`;
+  form.appendChild(div);
+});
+
+/* ---- Dạng 2: dịch câu ---- */
+addSectionTitle("Phần 2 · Dịch câu Trung → Việt (5 câu)");
+trPrepared.forEach((item) => {
+  const idx = qIndex++;
+  const div = document.createElement('div');
+  div.className = 'question';
+  div.id = 'q' + idx;
+  div.dataset.type = 'tr';
+  let opts = '';
+  item.options.forEach((opt, i) => {
+    opts += `<label id="q${idx}o${i}"><input type="radio" name="q${idx}" value="${i}"><span><b>${letters[i]}.</b> ${opt}</span></label>`;
+  });
+  div.innerHTML = `
+    <div class="qhead"><span class="num">${idx+1}</span>Dịch câu: <span class="hanzi-big">${item.q}</span></div>
+    <div class="options">${opts}</div>
+    <div class="feedback" id="fb${idx}"></div>`;
+  form.appendChild(div);
+});
+
+/* ---- Dạng 3: điền từ ---- */
+addSectionTitle("Phần 3 · Điền từ vào chỗ trống (5 câu)");
+fillQuestions.forEach((item) => {
+  const idx = qIndex++;
+  const div = document.createElement('div');
+  div.className = 'question fill';
+  div.id = 'q' + idx;
+  div.dataset.type = 'fill';
+  div.innerHTML = `
+    <div class="qhead"><span class="num">${idx+1}</span>${item.q} <span class="hint">(gợi ý: ${item.hint})</span></div>
+    <input type="text" name="q${idx}" placeholder="Nhập từ tiếng Trung..." autocomplete="off">
+    <div class="feedback" id="fb${idx}"></div>`;
+  form.appendChild(div);
+});
+
+/* ---- Dạng 4: sắp xếp câu ---- */
+addSectionTitle("Phần 4 · Sắp xếp thành câu đúng (5 câu)");
+sortQuestions.forEach((item) => {
+  const idx = qIndex++;
+  const div = document.createElement('div');
+  div.className = 'question';
+  div.id = 'q' + idx;
+  div.dataset.type = 'sort';
+  const poolChunks = item.chunks.slice();
+  for (let i = poolChunks.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [poolChunks[i], poolChunks[j]] = [poolChunks[j], poolChunks[i]];
+  }
+  let poolHTML = poolChunks.map((c) =>
+    `<span class="chunk" data-word="${c}" data-q="${idx}" data-src="pool">${c}</span>`
+  ).join('');
+  div.innerHTML = `
+    <div class="qhead"><span class="num">${idx+1}</span>Sắp xếp các từ thành câu đúng:</div>
+    <div class="sort-area" id="sortArea${idx}"><span class="placeholder">Nhấn vào từ bên dưới để xếp câu...</span></div>
+    <div class="pool" id="pool${idx}">${poolHTML}</div>
+    <div class="feedback" id="fb${idx}"></div>`;
+  form.appendChild(div);
+});
+
+/* ---- Dạng 5: ghép từ với nghĩa ---- */
+addSectionTitle("Phần 5 · Ghép từ với nghĩa đúng (5 câu)");
+const matchStartIdx = qIndex;
+const matchDiv = document.createElement('div');
+matchDiv.className = 'question';
+matchDiv.id = 'q' + qIndex;
+matchDiv.dataset.type = 'match';
+// xáo trộn pool nghĩa để hiển thị trong select
+const shuffledMeanings = matchMeaningPool.slice();
+for (let i = shuffledMeanings.length - 1; i > 0; i--) {
+  const j = Math.floor(Math.random() * (i + 1));
+  [shuffledMeanings[i], shuffledMeanings[j]] = [shuffledMeanings[j], shuffledMeanings[i]];
+}
+let matchHTML = '';
+matchQuestions.forEach((m, i) => {
+  const optionsHTML = shuffledMeanings.map(mean =>
+    `<option value="${mean}">${mean}</option>`
+  ).join('');
+  matchHTML += `
+    <div class="match-item" id="matchItem${i}">
+      <span class="hanzi">${m.hanzi}</span>
+      <select id="matchSelect${i}" data-answer="${m.answer}">
+        <option value="">-- chọn nghĩa --</option>
+        ${optionsHTML}
+      </select>
+    </div>`;
+});
+matchDiv.innerHTML = `
+  <div class="qhead"><span class="num">${qIndex+1}</span>Ghép mỗi từ với nghĩa đúng:</div>
+  <div class="match-grid"><div class="match-col">${matchHTML}</div></div>
+  <div class="feedback" id="fb${qIndex}"></div>`;
+form.appendChild(matchDiv);
+qIndex++; // tăng sau khi thêm cả cụm ghép
+
+/* ---- Dạng 6: chọn từ đúng điền vào câu ---- */
+addSectionTitle("Phần 6 · Chọn từ đúng điền vào câu (5 câu)");
+cwPrepared.forEach((item) => {
+  const idx = qIndex++;
+  const div = document.createElement('div');
+  div.className = 'question';
+  div.id = 'q' + idx;
+  div.dataset.type = 'cw';
+  let opts = '';
+  item.options.forEach((opt, i) => {
+    opts += `<label id="q${idx}o${i}"><input type="radio" name="q${idx}" value="${i}"><span><b>${letters[i]}.</b> ${opt}</span></label>`;
+  });
+  div.innerHTML = `
+    <div class="qhead"><span class="num">${idx+1}</span>${item.q}</div>
+    <div class="options">${opts}</div>
+    <div class="feedback" id="fb${idx}"></div>`;
+  form.appendChild(div);
+});
+
+/* =========================================================
+   LOGIC SẮP XẾP CÂU
+   ========================================================= */
+document.querySelectorAll('.chunk').forEach(chunk => {
+  chunk.addEventListener('click', function() {
+    if (this.dataset.locked === '1') return;
+    const qIdx = this.dataset.q;
+    const area = document.getElementById('sortArea' + qIdx);
+    const pool = document.getElementById('pool' + qIdx);
+    const placeholder = area.querySelector('.placeholder');
+    if (this.dataset.src === 'pool') {
+      if (placeholder) placeholder.remove();
+      this.dataset.src = 'area';
+      area.appendChild(this);
+    } else {
+      this.dataset.src = 'pool';
+      pool.appendChild(this);
+      if (area.querySelectorAll('.chunk').length === 0) {
+        area.innerHTML = '<span class="placeholder">Nhấn vào từ bên dưới để xếp câu...</span>';
+      }
+    }
+  });
+});
+
+/* =========================================================
+   CHẤM ĐIỂM
+   ========================================================= */
+let submitted = false;
+const submitBtn = document.getElementById('submitBtn');
+const downloadBtn = document.getElementById('downloadBtn');
+const resetBtn = document.getElementById('resetBtn');
+const scoreBox = document.getElementById('scoreBox');
+const scoreText = document.getElementById('scoreText');
+const remarkText = document.getElementById('remarkText');
+const statText = document.getElementById('statText');
+
+function getRemark(score) {
+  if (score === 100) return "Xuất sắc! Bạn nhận dạng chính xác toàn bộ! 🏆";
+  if (score >= 85) return "Rất tốt! Bạn nắm vững phần lớn từ vựng. 👏";
+  if (score >= 70) return "Khá tốt! Hãy ôn lại vài từ còn nhầm lẫn. 👍";
+  if (score >= 50) return "Trung bình. Bạn nên ôn lại danh sách từ thêm. 📖";
+  return "Cần cố gắng nhiều hơn. Hãy học lại các từ cơ bản nhé! 💪";
+}
+
+submitBtn.addEventListener('click', () => {
+  if (submitted) return; // không bắt buộc làm đủ — cứ nộp là chấm
+
+  submitted = true;
+  submitBtn.disabled = true;
+  let correctCount = 0;
+  const detail = [];
+
+  // --- chấm trắc nghiệm (dạng 1, 2, 6) ---
+  const allMC = [];
+  mcPrepared.forEach((item, k) => allMC.push({ item, idx: k, type: 'mc', label: 'Chọn nghĩa: ' + item.q }));
+  trPrepared.forEach((item, k) => allMC.push({ item, idx: 6 + k, type: 'tr', label: 'Dịch câu: ' + item.q }));
+  const cwStart = 6 + 5 + 5 + 5; // sau mc(6) + tr(5) + fill(5) + sort(5) = 21? tính lại bên dưới
+  // Thực tế idx của cw bắt đầu sau: mc 0-5, tr 6-10, fill 11-15, sort 16-20, match 21, cw 22-26
+  const cwStartIdx = 22;
+
+  allMC.forEach(({ item, idx }) => {
+    const qDiv = document.getElementById('q' + idx);
+    const selectedInput = form.querySelector(`input[name="q${idx}"]:checked`);
+    const selected = selectedInput ? parseInt(selectedInput.value, 10) : -1;
+    const fb = document.getElementById('fb' + idx);
+    const isCorrect = selected === item.answer;
+    const isBlank = selected === -1;
+
+    item.options.forEach((_, i) => {
+      const label = document.getElementById(`q${idx}o${i}`);
+      if (!label) return;
+      const inp = label.querySelector('input');
+      if (inp) inp.disabled = true;
+      if (i === item.answer) label.classList.add('correct-answer');
+      else if (i === selected && !isCorrect) label.classList.add('wrong-answer');
+      else label.classList.add('dimmed');
+    });
+
+    if (isCorrect) {
+      correctCount++;
+      qDiv.classList.add('correct');
+      fb.textContent = "✔ Chính xác!";
+      fb.className = 'feedback ok';
+    } else {
+      qDiv.classList.add('wrong');
+      if (isBlank) {
+        fb.innerHTML = `✘ Bỏ trắng. Đáp án đúng: <span class="ans">${letters[item.answer]}. ${item.options[item.answer]}</span>`;
+      } else {
+        fb.innerHTML = `✘ Sai. Đáp án đúng: <span class="ans">${letters[item.answer]}. ${item.options[item.answer]}</span>`;
+      }
+      fb.className = 'feedback bad';
+    }
+    detail.push({
+      cau: idx + 1,
+      de: (item.q || '') + (item.options ? '' : ''),
+      banChon: isBlank ? "(bỏ trắng)" : item.options[selected],
+      dapAn: item.options[item.answer],
+      ketQua: isCorrect ? "Đúng" : (isBlank ? "Bỏ trắng" : "Sai")
+    });
+  });
+
+  // --- chấm điền từ (dạng 3) ---
+  fillQuestions.forEach((item, k) => {
+    const idx = 11 + k;
+    const qDiv = document.getElementById('q' + idx);
+    const input = qDiv.querySelector('input[type="text"]');
+    const fb = document.getElementById('fb' + idx);
+    const userAns = input.value.trim();
+    const isCorrect = userAns === item.answer;
+    const isBlank = userAns === '';
+
+    input.disabled = true;
+    if (isCorrect) {
+      correctCount++;
+      qDiv.classList.add('correct');
+      fb.textContent = "✔ Chính xác!";
+      fb.className = 'feedback ok';
+    } else {
+      qDiv.classList.add('wrong');
+      if (isBlank) {
+        fb.innerHTML = `✘ Bỏ trắng. Đáp án đúng: <span class="ans">${item.answer}</span>`;
+      } else {
+        fb.innerHTML = `✘ Sai. Đáp án đúng: <span class="ans">${item.answer}</span>`;
+      }
+      fb.className = 'feedback bad';
+    }
+    detail.push({
+      cau: idx + 1,
+      de: item.q,
+      banChon: isBlank ? "(bỏ trắng)" : userAns,
+      dapAn: item.answer,
+      ketQua: isCorrect ? "Đúng" : (isBlank ? "Bỏ trắng" : "Sai")
+    });
+  });
+
+  // --- chấm sắp xếp câu (dạng 4) ---
+  sortQuestions.forEach((item, k) => {
+    const idx = 16 + k;
+    const qDiv = document.getElementById('q' + idx);
+    const fb = document.getElementById('fb' + idx);
+    const areaChunks = qDiv.querySelectorAll('.sort-area .chunk');
+    const userAns = Array.from(areaChunks).map(c => c.dataset.word).join(' ');
+    const isCorrect = userAns === item.answer;
+    const isBlank = userAns === '';
+
+    qDiv.querySelectorAll('.chunk').forEach(c => {
+      c.style.pointerEvents = 'none';
+      c.dataset.locked = '1';
+    });
+
+    if (isCorrect) {
+      correctCount++;
+      qDiv.classList.add('correct');
+      fb.textContent = "✔ Chính xác!";
+      fb.className = 'feedback ok';
+    } else {
+      qDiv.classList.add('wrong');
+      if (isBlank) {
+        fb.innerHTML = `✘ Bỏ trắng. Câu đúng: <span class="ans">${item.answer}</span>`;
+      } else {
+        fb.innerHTML = `✘ Sai. Câu đúng: <span class="ans">${item.answer}</span>`;
+      }
+      fb.className = 'feedback bad';
+    }
+    detail.push({
+      cau: idx + 1,
+      de: "Sắp xếp: " + item.chunks.join(' / '),
+      banChon: isBlank ? "(bỏ trắng)" : userAns,
+      dapAn: item.answer,
+      ketQua: isCorrect ? "Đúng" : (isBlank ? "Bỏ trắng" : "Sai")
+    });
+  });
+
+  // --- chấm ghép từ (dạng 5) — cả cụm tính 1 câu? Ở đây tính 5 câu con ---
+  // Mỗi match-item là 1 câu riêng lẻ (5 câu)
+  matchQuestions.forEach((item, k) => {
+    const sel = document.getElementById('matchSelect' + k);
+    const itemDiv = document.getElementById('matchItem' + k);
+    const val = sel.value;
+    const isCorrect = val === item.answer;
+    const isBlank = val === '';
+    sel.disabled = true;
+    if (isCorrect) {
+      correctCount++;
+      itemDiv.classList.add('correct-item');
+    } else {
+      itemDiv.classList.add('wrong-item');
+      // hiện đáp án đúng bên cạnh
+      const span = document.createElement('span');
+      span.style.marginLeft = '8px';
+      span.style.fontSize = '13px';
+      span.style.color = '#b91c1c';
+      span.style.fontWeight = '700';
+      span.textContent = '→ ' + item.answer;
+      itemDiv.appendChild(span);
+    }
+    detail.push({
+      cau: 'Ghép ' + (k + 1),
+      de: 'Từ: ' + item.hanzi,
+      banChon: isBlank ? "(bỏ trắng)" : val,
+      dapAn: item.answer,
+      ketQua: isCorrect ? "Đúng" : (isBlank ? "Bỏ trắng" : "Sai")
+    });
+  });
+  // feedback tổng cho cụm ghép
+  const matchFb = document.getElementById('fb' + matchStartIdx);
+  const matchCorrect = matchQuestions.filter((m, k) => {
+    return document.getElementById('matchSelect' + k).value === m.answer;
+  }).length;
+  if (matchCorrect === matchQuestions.length) {
+    document.getElementById('q' + matchStartIdx).classList.add('correct');
+    matchFb.textContent = "✔ Chính xác toàn bộ!";
+    matchFb.className = 'feedback ok';
+  } else {
+    document.getElementById('q' + matchStartIdx).classList.add('wrong');
+    matchFb.textContent = `Bạn ghép đúng ${matchCorrect}/${matchQuestions.length} từ.`;
+    matchFb.className = 'feedback bad';
+  }
+
+  // --- chấm chọn từ điền câu (dạng 6) ---
+  cwPrepared.forEach((item, k) => {
+    const idx = cwStartIdx + k;
+    const qDiv = document.getElementById('q' + idx);
+    const selectedInput = form.querySelector(`input[name="q${idx}"]:checked`);
+    const selected = selectedInput ? parseInt(selectedInput.value, 10) : -1;
+    const fb = document.getElementById('fb' + idx);
+    const isCorrect = selected === item.answer;
+    const isBlank = selected === -1;
+
+    item.options.forEach((_, i) => {
+      const label = document.getElementById(`q${idx}o${i}`);
+      if (!label) return;
+      const inp = label.querySelector('input');
+      if (inp) inp.disabled = true;
+      if (i === item.answer) label.classList.add('correct-answer');
+      else if (i === selected && !isCorrect) label.classList.add('wrong-answer');
+      else label.classList.add('dimmed');
+    });
+
+    if (isCorrect) {
+      correctCount++;
+      qDiv.classList.add('correct');
+      fb.textContent = "✔ Chính xác!";
+      fb.className = 'feedback ok';
+    } else {
+      qDiv.classList.add('wrong');
+      if (isBlank) {
+        fb.innerHTML = `✘ Bỏ trắng. Đáp án đúng: <span class="ans">${letters[item.answer]}. ${item.options[item.answer]}</span>`;
+      } else {
+        fb.innerHTML = `✘ Sai. Đáp án đúng: <span class="ans">${letters[item.answer]}. ${item.options[item.answer]}</span>`;
+      }
+      fb.className = 'feedback bad';
+    }
+    detail.push({
+      cau: idx + 1,
+      de: item.q,
+      banChon: isBlank ? "(bỏ trắng)" : item.options[selected],
+      dapAn: item.options[item.answer],
+      ketQua: isCorrect ? "Đúng" : (isBlank ? "Bỏ trắng" : "Sai")
+    });
+  });
+
+  const totalQuestions = 6 + 5 + 5 + 5 + 5 + 5; // 31? Thực tế: mc6+tr5+fill5+sort5+match5+cw5 = 31
+  const score = Math.round((correctCount / totalQuestions) * 100);
+  scoreText.textContent = score + " / 100";
+  remarkText.textContent = getRemark(score);
+  statText.textContent = `Đúng ${correctCount}/${totalQuestions} câu · Sai/Bỏ trắng ${totalQuestions - correctCount} câu`;
+  scoreBox.classList.add('visible');
+  downloadBtn.classList.add('visible');
+
+  window.__result = {
+    score, correctCount, total: totalQuestions, detail,
+    time: new Date().toLocaleString('vi-VN')
+  };
+
+  scoreBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+
+/* =========================================================
+   TẢI KẾT QUẢ
+   ========================================================= */
+downloadBtn.addEventListener('click', () => {
+  const r = window.__result;
+  if (!r) return;
+  let text = "KẾT QUẢ BÀI KIỂM TRA TỪ VỰNG HSK\n";
+  text += "Thời gian: " + r.time + "\n";
+  text += "Điểm: " + r.score + " / 100  (" + r.correctCount + "/" + r.total + " câu đúng)\n";
+  text += "Nhận xét: " + getRemark(r.score) + "\n";
+  text += "=".repeat(54) + "\n\nCHI TIẾT BÀI LÀM:\n\n";
+  r.detail.forEach(d => {
+    text += `Câu ${d.cau}: ${d.de}\n`;
+    text += `   Bạn chọn: ${d.banChon}\n`;
+    text += `   Đáp án:   ${d.dapAn}\n`;
+    text += `   Kết quả:  ${d.ketQua}\n\n`;
+  });
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'ket-qua-kiem-tra-tu-vung-hsk.txt';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+
+resetBtn.addEventListener('click', () => location.reload());
+</script>
+</body>
+</html>
